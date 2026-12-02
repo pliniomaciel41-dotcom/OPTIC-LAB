@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optic Lab — Da luz à imagem</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><path d="M20 4 31 23 15 23 26 34 M4 20 20 20 12 7 M36 20 20 20 28 33"/></svg><span>optic<span class="accent">.</span>lab</span></div>
+  <div class="mast-meta">FÍSICA III <span></span> GRUPO 06</div>
+  <button id="fullscreen" class="plain" type="button" title="Alternar tela cheia">⛶ <span>Tela cheia</span></button>
+</header>
+<main>
+  <section class="intro">
+    <div><p class="kicker">LABORATÓRIO INTERATIVO / 01</p><h1>Da luz à imagem<span class="accent">.</span></h1><p class="subtitle">Explore como os fótons se tornam pixels, sinais elétricos e informação digital.</p></div>
+    <div class="intro-note"><span class="live-dot"></span><div><strong>Modelo didático CMOS</strong><small>Silício · matriz Bayer RGGB · 64 × 40</small></div></div>
+  </section>
+  <div class="workspace">
+    <aside class="controls">
+      <div class="section-heading"><span class="index">01</span><h2>Controles</h2><button id="reset" class="link-button" type="button">Restaurar</button></div>
+      <div class="control">
+        <label for="light">Iluminação <output id="lightVal" for="light"></output></label>
+        <input id="light" type="range" min="0" max="200" step="5" value="100">
+        <div class="scale"><span>0%</span><span>200%</span></div>
+      </div>
+      <div class="control">
+        <label for="exposure">Tempo de exposição <output id="exposureVal" for="exposure"></output></label>
+        <input id="exposure" type="range" min="1" max="40" value="10">
+        <div class="scale"><span>1 ms</span><span>40 ms</span></div>
+      </div>
+      <div class="control">
+        <label for="qe">Eficiência quântica <output id="qeVal" for="qe"></output></label>
+        <input id="qe" type="range" min="0" max="100" step="5" value="60">
+        <div class="scale"><span>0%</span><span>100%</span></div>
+      </div>
+      <div class="control bit-control"><label for="bits">Resolução do ADC</label><select id="bits"><option value="4">4 bits · 16 níveis</option><option value="8" selected>8 bits · 256 níveis</option><option value="10">10 bits · 1.024 níveis</option><option value="12">12 bits · 4.096 níveis</option></select></div>
+      <div class="presets"><p class="label">CENÁRIOS DE TESTE</p><button type="button" data-preset="dark">Pouca luz</button><button type="button" data-preset="normal">Normal</button><button type="button" data-preset="bright">Saturação</button><button type="button" data-preset="lowbits">4 bits</button></div>
+      <p class="control-note">Ajuste uma variável por vez para observar seu efeito. O tempo e a iluminação aumentam a carga acumulada até o limite do pixel.</p>
+    </aside>
+    <section class="experiment" aria-label="Experimento de imagem">
+      <div class="section-heading experiment-heading"><span class="index">02</span><h2>Da cena ao arquivo</h2><label class="upload" for="photo">↥ Usar foto<input type="file" accept="image/*" id="photo"></label><button type="button" id="sample" class="link-button">Cena padrão</button></div>
+      <p class="upload-status" id="uploadStatus" role="status"></p>
+      <div class="pipeline">
+        <figure><div class="figure-top"><span>01 / ENTRADA</span><span>RGB</span></div><canvas id="scene" width="64" height="40" role="img" aria-label="Cena original"></canvas><figcaption><strong>Luz da cena</strong><span>Referência sem ajuste de exposição.</span></figcaption></figure>
+        <figure><div class="figure-top"><span>02 / SENSOR</span><span>RGGB</span></div><div class="sensor-wrap"><canvas id="sensor" width="64" height="40" tabindex="0" role="img" aria-label="Matriz Bayer. Clique ou use as setas para escolher um pixel."></canvas><div id="marker" aria-hidden="true"></div></div><figcaption><strong>Mosaico Bayer</strong><span>Selecione um pixel para inspecioná-lo.</span></figcaption></figure>
+        <figure><div class="figure-top"><span>03 / SAÍDA</span><span>RGB</span></div><canvas id="result" width="64" height="40" role="img" aria-label="Imagem reconstruída"></canvas><figcaption><strong>Imagem digital</strong><span>Cores estimadas por interpolação.</span></figcaption></figure>
+      </div>
+      <div class="sensor-strip"><div><span class="legend-dot red"></span> Vermelho <span class="legend-dot green"></span> Verde <span class="legend-dot blue"></span> Azul</div><span>2.560 fotossítios · 1 filtro por fotossítio</span></div>
+      <div class="analysis-row">
+        <div class="histogram-block"><div class="mini-head"><h3>Distribuição do sinal</h3><span>ADC · valores normalizados</span></div><canvas id="histogram" width="420" height="112" role="img" aria-label="Histograma dos valores digitais"></canvas><div class="scale"><span>0 / escuro</span><span>máximo / claro</span></div></div>
+        <div class="saturation-block"><div class="mini-head"><h3>Pixels saturados</h3></div><div id="saturation" class="big-number">0%</div><div class="meter"><div id="saturationBar"></div></div><p id="exposureHint" aria-live="polite"></p></div>
+      </div>
+    </section>
+    <section class="inspection">
+      <div class="section-heading"><span class="index">03</span><h2>Dentro de um pixel</h2><span id="coordinate" class="coordinate"></span></div>
+      <div class="inspection-body">
+        <div class="pixel-visual"><div id="neighborhood" class="neighborhood" aria-label="Vizinhança de 5 por 5 fotossítios"></div><div class="pixel-caption"><span id="filterDot" class="legend-dot"></span><span id="filterLabel"></span></div></div>
+        <div class="readings">
+          <div class="reading"><span>Fótons no modelo</span><strong id="photons"></strong><small>Após o filtro, antes da conversão</small></div>
+          <div class="reading"><span>Elétrons coletados</span><strong id="electrons"></strong><small>Capacidade: 12.000 e⁻</small></div>
+          <div class="reading"><span>Sinal analógico</span><strong id="voltage"></strong><small>Escala ilustrativa: 0–1 V</small></div>
+          <div class="reading"><span>Código digital</span><strong id="digital"></strong><small id="binary"></small></div>
+        </div>
+        <div class="physics"><h3>O que acontece aqui?</h3><p>O fóton absorvido pelo silício pode gerar um par elétron-lacuna. A carga coletada durante a exposição é lida como um sinal elétrico e convertida em um número pelo ADC.</p><p class="formula">E = hc/λ <span>·</span> L = 2ⁿ</p><p class="small">Para luz verde de 550 nm, E ≈ 2,25 eV, acima do gap do silício (≈ 1,12 eV).</p></div>
+      </div>
+    </section>
+  </div>
+  <details class="notes"><summary>Como demonstrar em sala e quais são os limites do modelo?</summary><div class="notes-content"><div><h3>Em dois minutos</h3><ol><li>Mostre a cena, o mosaico e a imagem reconstruída.</li><li>Escolha um pixel e aumente a iluminação: observe a carga e o código digital.</li><li>Ative “Saturação”: explique por que a informação se perde nas áreas claras.</li><li>Compare 8 e 4 bits: observe a redução dos níveis disponíveis.</li></ol></div><div><h3>Limitações científicas</h3><p>Modelo idealizado de sensor CMOS: os valores de fótons e tensão são ilustrativos, a eficiência é constante, não há ruído, ganho, corrente de escuro ou simulação de circuitos. O filtro é idealizado e a interpolação de cor é simples. A cena de referência é uma ilustração original; fotos podem ser carregadas localmente. A saída é uma prévia RGB, não uma simulação de compressão JPEG. O efeito fotoelétrico externo é demonstrado separadamente no PhET.</p><p>Referências: <a href="https://www.rp-photonics.com/photodiodes.html" target="_blank" rel="noopener">RP Photonics</a> · <a href="https://www.baslerweb.com/en/learning/ccd-cmos/" target="_blank" rel="noopener">Basler</a> · <a href="https://www.cambridgeincolour.com/pt-br/tutoriais/camera-sensors.htm" target="_blank" rel="noopener">Cambridge in Colour</a>.</p></div></div></details>
+  <footer><span>OPTIC LAB / GRUPO 06</span><span>Física Moderna × Informática</span><span>Experimento virtual · versão 1.0</span></footer>
+</main>
+</body>
+</html>
